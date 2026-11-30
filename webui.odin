@@ -1578,11 +1578,17 @@ get_arg :: proc($T: typeid, e: ^Event, idx: uint = 0) -> (res: T, err: GetArgErr
 result :: proc(e: ^Event, resp: $T) {
 	when intrinsics.type_is_numeric(T) {
 		return_int(e, auto_cast resp)
-	} else when T == string {
+	} else when T == cstring {
 		return_string(e, resp)
+	} else when T == string {
+		cstr := strings.clone_to_cstring(resp)
+		defer delete(cstr)
+		return_string(e, cstr)
 	} else when T == bool {
 		return_bool(e, resp)
+	} else {
+		// TODO: marshal other types into JSON
+		#panic("unsupported response type")
 	}
-	// TODO: marshal other types into JSON
 }
 
